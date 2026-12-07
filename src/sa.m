@@ -279,7 +279,13 @@ static int scripting_addition_perform_validation(void)
     }
 
     if (string_equals(version, OSAX_VERSION)) {
-        if ((attrib & OSAX_ATTRIB_ALL) == OSAX_ATTRIB_ALL) {
+        // macOS 27 has no DPDesktopPictureManager, move_space or set_front_window target.
+        uint32_t required_attrib = OSAX_ATTRIB_ALL;
+        if ([[NSProcessInfo processInfo] operatingSystemVersion].majorVersion == 27) {
+            required_attrib &= ~(OSAX_ATTRIB_DPPM | OSAX_ATTRIB_MOV_SPACE | OSAX_ATTRIB_SET_WINDOW);
+        }
+
+        if ((attrib & required_attrib) == required_attrib) {
             notify("scripting-addition", "payload v%s", version);
             return 0;
         }
